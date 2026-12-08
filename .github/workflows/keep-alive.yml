@@ -1,0 +1,15 @@
+name: Keep Koyeb Service Awake
+
+on:
+  schedule:
+    # Ping every 30 minutes (Koyeb Free tier idle timeout is 3900s / 65 min)
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Koyeb service
+        run: |
+          curl -fsS --max-time 30 -o /dev/null -w "HTTP %{http_code}\n" "https://partial-roda-discord-bgmi-bot-1997adfd.cloud.mistral.run/"
