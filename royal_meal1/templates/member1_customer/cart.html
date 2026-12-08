@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Cart | THE ROYAL_MEAL{% endblock %}
+
+
+
+{% block content %}
+
+<!-- SHOPPING CART PAGE -->
+
+<section class="cart-page">
+
+    <div class="cart-container">
+
+        <!-- PAGE HEADING -->
+        <div class="cart-header-row">
+            <div class="cart-heading">
+                <h1>Your Shopping Cart</h1>
+                <p>Review your selected dishes before Cash on Delivery checkout.</p>
+            </div>
+
+            {% if cart_items %}
+            <form method="POST" action="{% url 'clear_cart' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="clear-cart-btn">
+                    <i class="fa-regular fa-trash-can"></i> Clear Cart
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+            <p style="color: #15803d; margin-bottom: 14px; font-weight: 600;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        {% if cart_items %}
+
+        <div class="cart-layout">
+
+            <!-- LEFT: CART TABLE -->
+            <div>
+                <div class="cart-table-card">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th>Dish</th>
+                                <th>Price</th>
+                                <th class="center">Quantity</th>
+                                <th>Total</th>
+                                <th class="center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart_items %}
+                            <tr>
+                                <td>
+                                    <div class="cart-dish-cell">
+                                        {% if item.food_item.image_url %}
+                                        <img src="{{ item.food_item.image_url }}" alt="{{ item.food_item.name }}">
+                                        {% else %}
+                                        <img src="{% static 'images/biryani.jpg' %}" alt="{{ item.food_item.name }}">
+                                        {% endif %}
+                                        <div>
+                                            <div class="cart-dish-name">{{ item.food_item.name }}</div>
+                                            {% if item.food_item.is_veg %}
+                                            <span class="diet-tag veg">
+                                                <i class="fa-solid fa-seedling"></i> Pure Veg
+                                            </span>
+                                            {% else %}
+                                            <span class="diet-tag nonveg">
+                                                <i class="fa-solid fa-drumstick-bite"></i> Non-Veg
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>₹{{ item.food_item.price|floatformat:2 }}</td>
+                                <td class="center">
+                                    <div class="qty-box">
+                                        <form method="POST" action="{% url 'update_cart_item' item.id %}" style="margin: 0;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="decrease">
+                                            <button type="submit" class="qty-btn">-</button>
+                                        </form>
+                                        <span class="qty-value">{{ item.quantity }}</span>
+                                        <form method="POST" action="{% url 'update_cart_item' item.id %}" style="margin: 0;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="increase">
+                                            <button type="submit" class="qty-btn">+</button>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td class="cart-line-total">₹{{ item.line_total|floatformat:2 }}</td>
+                                <td class="center">
+                                    <form method="POST" action="{% url 'update_cart_item' item.id %}" style="margin: 0;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="remove">
+                                        <button type="submit" class="action-remove-btn" title="Remove item">&times;</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="add-more-wrap">
+                    <a href="{% url 'menu' %}" class="add-more-btn">
+                        <i class="fa-solid fa-arrow-left"></i> Add More Dishes
+                    </a>
+                </div>
+            </div>
+
+            <!-- RIGHT: ORDER SUMMARY -->
+            <aside class="summary-card">
+                <h2>Order Summary</h2>
+
+                <div class="summary-row">
+                    <span>Items Subtotal:</span>
+                    <strong>₹{{ subtotal|floatformat:2 }}</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Delivery Charges:</span>
+                    {% if is_free_delivery %}
+                    <span class="free-badge">FREE DELIVERY</span>
+                    {% else %}
+                    <strong>₹{{ delivery_charge|floatformat:2 }}</strong>
+                    {% endif %}
+                </div>
+
+                <div class="delivery-banner">
+                    <i class="fa-solid fa-gift"></i>
+                    {% if is_free_delivery %}
+                    You unlocked <strong>FREE Delivery</strong> (orders above ₹{{ free_threshold|floatformat:2 }})!
+                    {% else %}
+                    Add <strong>₹{{ amount_remaining|floatformat:2 }}</strong> more for <strong>FREE Delivery</strong> (orders above ₹{{ free_threshold|floatformat:2 }}).
+                    {% endif %}
+                </div>
+
+                <hr class="summary-divider">
+
+                <div class="grand-total-row">
+                    <span>Grand Total:</span>
+                    <strong>₹{{ grand_total|floatformat:2 }}</strong>
+                </div>
+
+                <div class="cod-info-box">
+                    <div class="cod-info-title">
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                        Payment: Cash on Delivery
+                    </div>
+                    <p>
+                        Pay ₹{{ grand_total|floatformat:2 }} in cash or UPI when food is delivered hot at your door.
+                    </p>
+                </div>
+
+                <a href="{% url 'checkout' %}" class="checkout-cta-btn">
+                    Proceed to COD Checkout <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </aside>
+
+        </div>
+
+        {% else %}
+
+        <!-- EMPTY CART BOX -->
+        <div class="empty-cart">
+
+            <div class="empty-cart-icon">
+                <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+
+            <h2>Your Cart is Currently Empty</h2>
+
+            <p>
+                Looks like you haven't added any appetizing dishes
+                to your cart yet.
+            </p>
+
+            <a href="{% url 'menu' %}" class="browse-menu-btn">
+                <i class="fa-solid fa-utensils"></i>
+                Browse Delicious Menu
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
+

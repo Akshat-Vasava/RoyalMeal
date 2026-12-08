@@ -1,0 +1,118 @@
+{% extends "member2_management/base_manager.html" %}
+
+{% block title %}KOT &amp; Customer Bill - {{ profile.restaurant_name }}{% endblock %}
+
+{% block content %}
+<div class="navigation">
+    <nav class="top-nav">
+        <div class="nav-left">
+            <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-label="Toggle menu">&#9776;</button>
+            <p class="brand">{{ profile.restaurant_name }}</p>
+        </div>
+        <div class="nav-actions">
+            <button type="button" onclick="window.location.href='{% url 'order_list' %}'">Back to Live Orders</button>
+            <button type="button" onclick="window.location.href='{% url 'logout' %}'">Logout ({{ request.user.username }})</button>
+        </div>
+    </nav>
+</div>
+
+<div>
+    <nav class="sidebar">
+        <ul>
+            <li class="menu-title">Operations</li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'order_list' %}">Live Orders</a></li>
+            <li class="menu-title">Menu Management</li>
+            <li><a href="{% url 'menu_manage' %}">Dishes &amp; Pricing</a></li>
+            <li><a href="{% url 'category_manage' %}">Categories</a></li>
+            <li class="menu-title">Reports &amp; Setup</li>
+            <li><a href="{% url 'sales_report' %}">COD Sales Report</a></li>
+            <li><a href="{% url 'restaurant_settings' %}">Restaurant Settings</a></li>
+        </ul>
+
+        <table class="cod-box">
+            <tr>
+                <td><strong>Cash on Delivery</strong><br>All customer payments collected upon doorstep delivery.</td>
+            </tr>
+        </table>
+    </nav>
+</div>
+
+<div class="dashboard-header">
+    <div>
+        <h1>Kitchen Order Ticket (KOT) &amp; Customer Bill</h1>
+        <p>Printable kitchen preparation slip and Cash on Delivery customer receipt.</p>
+    </div>
+    <button class="header-btn" onclick="window.print()">Print KOT / Bill</button>
+</div>
+
+<div class="main-section">
+    <div class="kot-ticket-card">
+        <div class="kot-header">
+            <h2>{{ profile.restaurant_name }}</h2>
+            <p>{{ profile.address }}</p>
+            <p>Phone: {{ profile.contact_phone }}</p>
+            <span class="status-badge badge-gold">KITCHEN ORDER TICKET / COD BILL</span>
+        </div>
+
+        <div class="kot-meta">
+            <div><strong>Order No:</strong> {{ order_number }}</div>
+            <div><strong>Payment:</strong> {% if order %}{{ order.payment_method }} ({{ order.payment_status }}){% else %}Cash on Delivery (COD){% endif %}</div>
+            <div><strong>Customer:</strong> {% if order %}{{ order.customer_name }} ({{ order.customer_phone }}){% else %}Walk-in / Online Sample{% endif %}</div>
+            <div><strong>Status:</strong> {% if order %}{{ order.status }}{% else %}Placed{% endif %}</div>
+            {% if order %}
+            <div><strong>Address:</strong> {{ order.delivery_address }}</div>
+            <div><strong>Date:</strong> {{ order.created_at|date:"d M Y, h:i A" }}</div>
+            {% if order.order_notes %}
+            <div><strong>Kitchen Notes:</strong> {{ order.order_notes }}</div>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <table class="category-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in kot_items %}
+                <tr>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ item.price|floatformat:2 }}</td>
+                    <td><strong>₹{{ item.subtotal|floatformat:2 }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty-state">No items found for this order.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="kot-summary">
+            <div class="kot-summary-row">
+                <span>Items Subtotal:</span>
+                <span>₹{{ items_subtotal|floatformat:2 }}</span>
+            </div>
+            <div class="kot-summary-row">
+                <span>Delivery Fee:</span>
+                <span>{% if delivery_fee == 0 %}FREE{% else %}₹{{ delivery_fee|floatformat:2 }}{% endif %}</span>
+            </div>
+            <div class="kot-summary-row kot-total">
+                <span>Grand Total (COD):</span>
+                <span>₹{{ grand_total|floatformat:2 }}</span>
+            </div>
+        </div>
+
+        <div class="kot-footer">
+            <p><strong>COD Note:</strong> {{ profile.cod_note }}</p>
+            <p>Thank you for ordering with {{ profile.restaurant_name }}!</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

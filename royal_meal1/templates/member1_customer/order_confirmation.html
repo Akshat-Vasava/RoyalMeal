@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed | THE ROYAL_MEAL{% endblock %}
+
+
+
+{% block content %}
+<section class="confirm-page">
+    <div class="confirm-card">
+        <div class="confirm-icon">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <h1>Order Placed Successfully!</h1>
+        <p style="color: #6b7280; margin-bottom: 8px;">
+            Your Cash on Delivery order has been sent to our kitchen.
+        </p>
+
+        <div class="order-code-badge">{{ order.order_number }}</div>
+
+        <div class="confirm-details">
+            <p><strong>Status:</strong> {{ order.status }}</p>
+            <p><strong>Customer:</strong> {{ order.customer_name }} ({{ order.customer_phone }})</p>
+            <p><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+            {% if order.order_notes %}
+            <p><strong>Kitchen Instructions:</strong> {{ order.order_notes }}</p>
+            {% endif %}
+            <p><strong>Payment Method:</strong> {{ order.payment_method }} ({{ order.payment_status }})</p>
+            <p><strong>Amount Payable on Delivery:</strong> <strong style="color: #b91c1c;">₹{{ order.grand_total|floatformat:2 }}</strong></p>
+        </div>
+
+        <div class="confirm-actions">
+            <a href="{% url 'track_order' order.order_number %}" class="confirm-btn">
+                <i class="fa-solid fa-motorcycle"></i> Track Live Order
+            </a>
+            <a href="{% url 'menu' %}" class="confirm-btn secondary">
+                <i class="fa-solid fa-utensils"></i> Back to Menu
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,130 @@
+{% extends "member2_management/base_manager.html" %}
+
+{% block title %}Dashboard - The Royal Meal{% endblock %}
+
+{% block content %}
+<div class="navigation">
+    <nav class="top-nav">
+        <div class="nav-left">
+            <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button"
+                aria-label="Toggle menu">&#9776;</button>
+            <p class="brand">The Royal Meal</p>
+        </div>
+        <div class="nav-actions">
+            <button type="button" onclick="window.location.href='{% url 'home' %}'">View Customer Storefront</button>
+            <button type="button" onclick="window.location.href='{% url 'logout' %}'">Logout ({{ request.user.username }})</button>
+        </div>
+    </nav>
+</div>
+
+<div>
+    <nav class="sidebar">
+        <ul>
+            <li class="menu-title">Operations</li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'order_list' %}">Live Orders</a></li>
+            <li class="menu-title">Menu Management</li>
+            <li><a href="{% url 'menu_manage' %}">Dishes &amp; Pricing</a></li>
+            <li><a href="{% url 'category_manage' %}">Categories</a></li>
+            <li class="menu-title">Reports &amp; Setup</li>
+            <li><a href="{% url 'sales_report' %}">COD Sales Report</a></li>
+            <li><a href="{% url 'restaurant_settings' %}">Restaurant Settings</a></li>
+        </ul>
+
+        <table class="cod-box">
+            <tr>
+                <td><strong>Cash on Delivery</strong><br>All customer payments collected upon doorstep delivery.</td>
+            </tr>
+        </table>
+    </nav>
+</div>
+
+<div class="dashboard-header">
+    <div>
+        <h1>Restaurant Management Dashboard</h1>
+        <p>Overview of active kitchen operations, menu catalog, and Cash on Delivery revenue.</p>
+    </div>
+    <button class="header-btn" onclick="window.location.href='{% url 'order_list' %}'">View All Orders</button>
+</div>
+
+<div class="main-section">
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-label">Active in Kitchen</div>
+            <div class="stat-value">{{ active_kitchen_count }}</div>
+            <div class="stat-sub">Placed / Confirmed / Cooking</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Out for Delivery</div>
+            <div class="stat-value">{{ out_for_delivery_count }}</div>
+            <div class="stat-sub">Riders currently en route</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Delivered (COD Paid)</div>
+            <div class="stat-value">{{ delivered_count }}</div>
+            <div class="stat-sub">{{ total_orders_count }} total orders recorded</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total COD Revenue</div>
+            <div class="stat-value">₹{{ total_cod_revenue|floatformat:2 }}</div>
+            <div class="stat-sub">₹{{ today_cod_revenue|floatformat:2 }} collected today</div>
+        </div>
+    </div>
+</div>
+
+<div class="main-section">
+    <div class="dashboard-grid">
+        <div class="inventory-card">
+            <div class="inventory-title">Menu Inventory</div>
+            <div class="inventory-row">
+                <span class="inventory-label">Total Dishes Listed:</span>
+                <span class="inventory-val">{{ total_dishes }}</span>
+            </div>
+            <div class="inventory-row">
+                <span class="inventory-label">In Stock / Available:</span>
+                <span class="inventory-val val-green">{{ available_dishes }}</span>
+            </div>
+            <div class="inventory-row">
+                <span class="inventory-label">Temporarily Out of Stock:</span>
+                <span class="inventory-val val-red">{{ out_of_stock_dishes }}</span>
+            </div>
+            <div class="inventory-row">
+                <span class="inventory-label">Cuisine Categories:</span>
+                <span class="inventory-val val-blue">{{ total_categories }}</span>
+            </div>
+            <button class="inventory-btn" onclick="window.location.href='{% url 'menu_manage' %}'">Manage Menu &amp;
+                Pricing &rarr;</button>
+        </div>
+
+        <div class="orders-card">
+            <div class="orders-card-header">Incoming &amp; Live Orders</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>COD Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><strong>#{{ order.order_number }}</strong></td>
+                        <td>{{ order.customer_name }}</td>
+                        <td>{{ order.items_summary }}</td>
+                        <td>₹{{ order.grand_total|floatformat:2 }}</td>
+                        <td><span class="status-badge badge-placed">{{ order.status }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty-state">No active orders in the queue right now.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

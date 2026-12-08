@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile | THE ROYAL_MEAL{% endblock %}
+
+
+
+{% block content %}
+
+<section class="profile-dashboard">
+
+    <div class="profile-container">
+
+        <!-- LEFT: DELIVERY PROFILE -->
+        <div class="profile-card">
+
+            <h1>My Delivery Profile</h1>
+
+            <p class="profile-subtitle">
+                Manage your delivery address and contact information
+                for faster Cash on Delivery orders.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                <p style="color: #15803d; font-weight: 600; margin-bottom: 14px;">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" id="customerProfileForm" class="profile-form">
+                {% csrf_token %}
+
+                <div class="profile-form-grid">
+
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text"
+                               name="first_name"
+                               id="firstName"
+                               value="{{ user.first_name }}"
+                               placeholder="Enter First Name"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email"
+                               name="email"
+                               id="email"
+                               value="{{ user.email }}"
+                               placeholder="Enter Email Address"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mobile Number (For Delivery)</label>
+                        <input type="tel"
+                               name="mobile"
+                               id="mobile"
+                               value="{{ customer_profile.phone }}"
+                               placeholder="Enter Mobile Number"
+                               maxlength="15"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text"
+                               name="city"
+                               id="city"
+                               value="{{ customer_profile.city }}"
+                               placeholder="City"
+                               maxlength="100"
+                               required>
+                    </div>
+
+                </div>
+
+                <div class="form-group address-group">
+                    <label>Default Delivery Address</label>
+
+                    <textarea name="address"
+                              id="address"
+                              placeholder="Enter your complete delivery address"
+                              required>{{ customer_profile.address }}</textarea>
+
+                    <small>
+                        Will be automatically pre-filled whenever
+                        you order via Cash on Delivery.
+                    </small>
+                </div>
+
+                <div class="form-group pin-group" style="max-width: 240px;">
+                    <label>PIN Code</label>
+                    <input type="text"
+                           name="pincode"
+                           id="pincode"
+                           value="{{ customer_profile.pincode }}"
+                           placeholder="Enter PIN Code"
+                           maxlength="10"
+                           required>
+                </div>
+
+                <button type="submit" class="save-profile-btn">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Save Profile Details
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- RIGHT: RECENT ORDERS -->
+        <div class="recent-orders-card">
+
+            <div class="orders-heading">
+                <h3>Recent Orders</h3>
+                <a href="{% url 'my_orders' %}">View All Orders</a>
+            </div>
+
+            {% if recent_orders %}
+            <div class="order-mini-list">
+                {% for order in recent_orders %}
+                <a href="{% url 'track_order' order.order_number %}" class="order-mini-card">
+                    <div class="order-mini-top">
+                        <strong>#{{ order.order_number }}</strong>
+                        <span class="order-status-pill">{{ order.status }}</span>
+                    </div>
+                    <div class="order-mini-items">
+                        {{ order.items_summary|default:"Order items" }}
+                    </div>
+                    <div class="order-mini-bottom">
+                        <span>{{ order.created_at|date:"d M Y, h:i A" }}</span>
+                        <strong style="color: #b91c1c;">₹{{ order.grand_total|floatformat:2 }}</strong>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-orders">
+                You haven't placed any orders yet.
+            </p>
+            {% endif %}
+
+            <a href="{% url 'menu' %}" class="explore-menu-btn">
+                Explore Menu
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}
+

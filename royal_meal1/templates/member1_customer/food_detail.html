@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ item.name }} | THE ROYAL_MEAL{% endblock %}
+
+
+
+{% block content %}
+<section class="food-detail-page">
+    <div class="food-detail-container">
+
+        <a href="{% url 'menu' %}" class="back-to-menu-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Menu
+        </a>
+
+        <div class="food-detail-card">
+
+            <!-- LEFT: DISH IMAGE -->
+            <div class="food-detail-media">
+                {% if item.image_url %}
+                <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                {% else %}
+                <img src="{% static 'images/biryani.jpg' %}" alt="{{ item.name }}">
+                {% endif %}
+
+                {% if item.is_veg %}
+                <span class="diet-floating-badge veg">
+                    <i class="fa-solid fa-seedling"></i> Pure Vegetarian
+                </span>
+                {% else %}
+                <span class="diet-floating-badge nonveg">
+                    <i class="fa-solid fa-drumstick-bite"></i> Non-Vegetarian
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- RIGHT: DISH DETAILS -->
+            <div class="food-detail-body">
+                <div>
+                    <div class="detail-top-badges">
+                        <span class="category-pill">
+                            {% if item.category.icon %}
+                            <i class="fa-solid {{ item.category.icon }}"></i>
+                            {% endif %}
+                            {{ item.category.name }}
+                        </span>
+
+                        {% if item.is_available %}
+                        <span class="stock-pill in-stock">
+                            <i class="fa-solid fa-check"></i> In Stock
+                        </span>
+                        {% else %}
+                        <span class="stock-pill out-stock">
+                            <i class="fa-solid fa-xmark"></i> Out of Stock
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <h1 class="detail-title">{{ item.name }}</h1>
+
+                    <div class="detail-meta">
+                        <span>
+                            <i class="fa-regular fa-clock" style="color: #dc2626;"></i>
+                            <strong>{{ item.preparation_time }} mins</strong> prep time
+                        </span>
+                        <span>
+                            <i class="fa-solid fa-pepper-hot" style="color: #dc2626;"></i>
+                            Spice Level: <strong>{{ item.spice_level }}</strong>
+                        </span>
+                    </div>
+
+                    <div class="detail-price">₹{{ item.price|floatformat:2 }}</div>
+
+                    <p class="detail-desc">
+                        Freshly prepared to order in our kitchen using authentic spices and quality ingredients from our {{ item.category.name }} selection.
+                    </p>
+
+                    <div class="cod-guarantee-box">
+                        <div class="cod-guarantee-title">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            Cash on Delivery Guaranteed
+                        </div>
+                        <p>
+                            Order this dish online now with zero prepayment. Pay easily with cash or scan delivery rider's UPI QR code upon arrival!
+                        </p>
+                    </div>
+                </div>
+
+                {% if item.is_available %}
+                <form method="POST" action="{% url 'add_to_cart' item.id %}" class="detail-cart-form">
+                    {% csrf_token %}
+                    <div class="detail-qty-group">
+                        <button type="button" class="detail-qty-btn" onclick="changeDetailQty(-1)">-</button>
+                        <input type="number" name="quantity" id="detailQty" class="detail-qty-input" value="1" min="1" readonly>
+                        <button type="button" class="detail-qty-btn" onclick="changeDetailQty(1)">+</button>
+                    </div>
+
+                    <button type="submit" class="detail-add-btn">
+                        <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+                    </button>
+                </form>
+                {% else %}
+                <button type="button" class="detail-add-btn" disabled>
+                    Currently Out of Stock
+                </button>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function changeDetailQty(delta) {
+        const input = document.getElementById('detailQty');
+        if (!input) return;
+        const current = parseInt(input.value, 10) || 1;
+        input.value = Math.max(1, current + delta);
+    }
+</script>
+{% endblock %}
+

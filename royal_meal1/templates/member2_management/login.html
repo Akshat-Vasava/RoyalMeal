@@ -1,0 +1,29 @@
+{% extends "member2_management/base_manager.html" %}
+
+{% block title %}Kitchen &amp; Admin Portal - The Royal Meal{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <div class="login-box">
+        <div class="login-brand-badge">RM</div>
+        <h1>Kitchen &amp; Admin Portal</h1>
+        <p class="subtitle">Login with staff or manager credentials</p>
+        {% if error %}
+        <p class="error-msg">{{ error }}</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <label for="username">Staff / Manager Username</label>
+            <input type="text" id="username" name="username" placeholder="Enter username" required>
+
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+                <input type="password" id="password" name="password" placeholder="Enter password" required>
+                <button type="button" id="toggle-password" class="toggle-password-btn">Show</button>
+            </div>
+
+            <button type="submit">Access Control Panel</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

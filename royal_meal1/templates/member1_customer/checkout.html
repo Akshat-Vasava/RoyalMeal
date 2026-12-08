@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Finalize Your Order | THE ROYAL_MEAL{% endblock %}
+
+
+
+{% block content %}
+
+<section class="checkout-page">
+    <div class="checkout-container">
+
+        <div class="checkout-heading">
+            <h1>Finalize Your Order</h1>
+            <p>Provide your delivery details below. Payment is collected in cash or UPI upon delivery.</p>
+        </div>
+
+        {% if error %}
+        <p style="color: #dc2626; font-weight: 600; margin-bottom: 16px;">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" class="checkout-form">
+            {% csrf_token %}
+
+            <div class="checkout-layout">
+
+                <!-- LEFT COLUMN: DELIVERY & PAYMENT -->
+                <div>
+                    <div class="checkout-card">
+                        <h2 class="checkout-card-title">
+                            <i class="fa-solid fa-location-dot" style="color: #dc2626;"></i>
+                            Delivery Details
+                        </h2>
+
+                        {% if not user.is_authenticated %}
+                        <div class="login-autofill-banner">
+                            <i class="fa-solid fa-circle-info" style="color: #2563eb;"></i>
+                            <span>Already have an account? <a href="{% url 'login_view' %}">Log in</a> to autofill your saved address.</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="checkout-row-2">
+                            <div class="checkout-field">
+                                <label>Customer Full Name <span>*</span></label>
+                                <input type="text"
+                                       name="customer_name"
+                                       value="{{ initial_name }}"
+                                       placeholder="Full Name"
+                                       required>
+                            </div>
+
+                            <div class="checkout-field">
+                                <label>Contact Mobile Number <span>*</span></label>
+                                <input type="tel"
+                                       name="customer_phone"
+                                       value="{{ initial_phone }}"
+                                       placeholder="Mobile Number for Delivery Call"
+                                       required>
+                                <small class="field-help">Delivery partner will call this number on arrival.</small>
+                            </div>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label>Email Address (Optional)</label>
+                            <input type="email"
+                                   name="email"
+                                   value="{{ initial_email }}"
+                                   placeholder="Email Address (optional)">
+                        </div>
+
+                        <div class="checkout-field">
+                            <label>Complete Delivery Address <span>*</span></label>
+                            <textarea name="delivery_address"
+                                      placeholder="Delivery Address (Street, House/Flat No, Landmark)"
+                                      required>{{ initial_address }}</textarea>
+                            <small class="field-help">Include Flat/House number, Building name, Street, and Landmark.</small>
+                        </div>
+
+                        <div class="checkout-field" style="margin-bottom: 0;">
+                            <label>Special Instructions for Chef / Delivery</label>
+                            <textarea name="order_notes"
+                                      placeholder="Special Kitchen Instructions (e.g. Less spicy, keep sauce separate, ring bell)"></textarea>
+                            <small class="field-help">e.g. Less spicy, keep chutney extra, don't ring the doorbell.</small>
+                        </div>
+                    </div>
+
+                    <div class="checkout-card">
+                        <h2 class="checkout-card-title">
+                            <i class="fa-solid fa-hand-holding-dollar" style="color: #ca8a04;"></i>
+                            Payment Method
+                        </h2>
+
+                        <div class="cod-method-box">
+                            <div class="cod-method-header">
+                                <div class="cod-method-left">
+                                    <input type="radio" name="payment_method" value="COD" checked>
+                                    <i class="fa-solid fa-money-bill-wave" style="color: #16a34a;"></i>
+                                    <span>Cash on Delivery (COD)</span>
+                                </div>
+                                <span class="guaranteed-badge">Guaranteed Active</span>
+                            </div>
+                            <p class="cod-method-desc">
+                                Pay ₹{{ grand_total|floatformat:2 }} directly to the delivery rider when your food arrives. Cash, Google Pay, PhonePe, or Paytm UPI QR scan accepted!
+                            </p>
+                        </div>
+
+                        <p class="cod-footer-note">
+                            No upfront digital payment or credit card required. Safe, fast, and simple.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: YOUR ORDER ITEMS -->
+                <aside class="checkout-card">
+                    <h2 class="checkout-card-title" style="margin-bottom: 16px;">Your Order Items</h2>
+
+                    {% for item in cart_items %}
+                    <div class="order-item-row">
+                        <div>
+                            <div class="order-item-name">{{ item.quantity }}x {{ item.food_item.name }}</div>
+                            <div class="order-item-each">₹{{ item.food_item.price|floatformat:2 }} each</div>
+                        </div>
+                        <div class="order-item-total">₹{{ item.line_total|floatformat:2 }}</div>
+                    </div>
+                    {% endfor %}
+
+                    <hr class="summary-divider">
+
+                    <div class="summary-line">
+                        <span>Subtotal:</span>
+                        <strong>₹{{ subtotal|floatformat:2 }}</strong>
+                    </div>
+
+                    <div class="summary-line">
+                        <span>Delivery Charges:</span>
+                        {% if is_free_delivery %}
+                        <strong style="color: #059669;">FREE DELIVERY</strong>
+                        {% else %}
+                        <strong>₹{{ delivery_charge|floatformat:2 }}</strong>
+                        {% endif %}
+                    </div>
+
+                    <div class="amount-pay-box">
+                        <div>
+                            <div class="amount-pay-label">AMOUNT TO PAY ON DELIVERY</div>
+                            <div class="amount-pay-value">₹{{ grand_total|floatformat:2 }}</div>
+                        </div>
+                        <span class="cod-pill">
+                            <i class="fa-solid fa-money-bill-wave"></i> COD
+                        </span>
+                    </div>
+
+                    <button type="submit" class="place-order-btn">
+                        <i class="fa-solid fa-circle-check"></i> Confirm &amp; Place COD Order
+                    </button>
+
+                    <p class="terms-note">
+                        By placing this order, you agree to pay the delivery executive upon arrival.
+                    </p>
+                </aside>
+
+            </div>
+        </form>
+
+    </div>
+</section>
+
+{% endblock %}
+

@@ -1,0 +1,133 @@
+{% extends "member2_management/base_manager.html" %}
+
+{% block title %}Live Orders - The Royal Meal{% endblock %}
+
+{% block content %}
+<div class="navigation">
+    <nav class="top-nav">
+        <div class="nav-left">
+            <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-label="Toggle menu">&#9776;</button>
+            <p class="brand">The Royal Meal</p>
+        </div>
+        <div class="nav-actions">
+            <button type="button" onclick="window.location.href='{% url 'home' %}'">View Customer Storefront</button>
+            <button type="button" onclick="window.location.href='{% url 'logout' %}'">Logout ({{ request.user.username }})</button>
+        </div>
+    </nav>
+</div>
+
+<div>
+    <nav class="sidebar">
+        <ul>
+            <li class="menu-title">Operations</li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'order_list' %}">Live Orders</a></li>
+            <li class="menu-title">Menu Management</li>
+            <li><a href="{% url 'menu_manage' %}">Dishes &amp; Pricing</a></li>
+            <li><a href="{% url 'category_manage' %}">Categories</a></li>
+            <li class="menu-title">Reports &amp; Setup</li>
+            <li><a href="{% url 'sales_report' %}">COD Sales Report</a></li>
+            <li><a href="{% url 'restaurant_settings' %}">Restaurant Settings</a></li>
+        </ul>
+
+        <table class="cod-box">
+            <tr>
+                <td><strong>Cash on Delivery</strong><br>All customer payments collected upon doorstep delivery.</td>
+            </tr>
+        </table>
+    </nav>
+</div>
+
+<div class="dashboard-header">
+    <div>
+        <h1>Live Customer Orders</h1>
+        <p>Update preparation and delivery status in real-time for customer tracking.</p>
+    </div>
+    <button class="header-btn" onclick="window.location.reload()">Refresh Orders</button>
+</div>
+
+<div class="main-section">
+    <div class="orders-filter-bar">
+        <form method="get" class="orders-search-form">
+            <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search by order ID, customer name, or phone...">
+            <button type="submit" class="search-btn">Search</button>
+        </form>
+
+        <div class="status-filters">
+            <a href="{% url 'order_list' %}" class="filter-btn {% if not request.GET.status %}active{% endif %}">All</a>
+            <a href="?status=placed" class="filter-btn {% if request.GET.status == 'placed' %}active{% endif %}">Order Placed</a>
+            <a href="?status=confirmed" class="filter-btn {% if request.GET.status == 'confirmed' %}active{% endif %}">Confirmed by Kitchen</a>
+            <a href="?status=preparing" class="filter-btn {% if request.GET.status == 'preparing' %}active{% endif %}">Food is Being Prepared</a>
+            <a href="?status=out_for_delivery" class="filter-btn {% if request.GET.status == 'out_for_delivery' %}active{% endif %}">Out for Delivery</a>
+            <a href="?status=delivered" class="filter-btn {% if request.GET.status == 'delivered' %}active{% endif %}">Delivered Successfully</a>
+            <a href="?status=cancelled" class="filter-btn {% if request.GET.status == 'cancelled' %}active{% endif %}">Cancelled</a>
+        </div>
+    </div>
+
+    <div class="category-table-card">
+        <table class="category-table live-orders-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Date / Time</th>
+                    <th>Customer &amp; Address</th>
+                    <th>Items Ordered</th>
+                    <th>Total (COD)</th>
+                    <th>Status</th>
+                    <th>Quick Change</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="orders-table-body">
+                {% for order in orders %}
+                <tr data-order-row>
+                    <td class="order-id-cell"><strong>#{{ order.order_number }}</strong></td>
+                    <td class="order-datetime">
+                        <div>{{ order.created_at|date:"d M Y" }}</div>
+                        <strong>{{ order.created_at|date:"h:i A" }}</strong>
+                    </td>
+                    <td class="order-customer">
+                        <strong>{{ order.customer_name }}</strong>
+                        <div class="order-meta-line">&#128222; {{ order.customer_phone }}</div>
+                        <div class="order-meta-line">&#128205; {{ order.delivery_address }}</div>
+                    </td>
+                    <td>{{ order.items_summary }}</td>
+                    <td class="order-total-cell">
+                        <div class="order-amount">₹{{ order.grand_total }}</div>
+                        <span class="status-badge {% if order.payment_status == 'Collected' %}badge-available{% else %}badge-gold{% endif %}">
+                            COD {{ order.payment_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge badge-placed">{{ order.status }}</span>
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'order_list' %}" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="order_id" value="{{ order.id }}">
+                            <select class="quick-status-select" name="status" aria-label="Change order status" onchange="this.form.submit()">
+                                <option value="Placed" {% if order.status == 'Placed' %}selected{% endif %}>Placed</option>
+                                <option value="Confirmed" {% if order.status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+                                <option value="Preparing" {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                                <option value="Out for Delivery" {% if order.status == 'Out for Delivery' %}selected{% endif %}>Out for Delivery</option>
+                                <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td>
+                        <a href="{% url 'kot_print_order' order.order_number %}" class="view-btn" title="View &amp; Print KOT / Bill">
+                            <span>&#128065;</span> View / KOT
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-state">No live orders found for the selected filter.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

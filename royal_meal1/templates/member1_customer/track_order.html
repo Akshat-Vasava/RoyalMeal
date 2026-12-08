@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if order %}Track Order #{{ order.order_number }}{% else %}Track Your Order{% endif %} | THE ROYAL_MEAL{% endblock %}
+
+{% block content %}
+<section class="track-page">
+    <div class="track-container">
+
+        {% if order %}
+
+        <div class="track-header-card">
+            <div class="track-header-top">
+                <div>
+                    <span class="track-kicker">LIVE ORDER TRACKING</span>
+                    <h1>Order #{{ order.order_number }}</h1>
+                    <p class="track-sub">
+                        Placed on {{ order.created_at|date:"d M Y, h:i A" }}
+                        {% if order.status != 'Delivered' and order.status != 'Cancelled' %}
+                        · <span class="live-dot"></span> Auto-updating every 8s
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="track-status-badges">
+                    <span class="track-main-status {% if is_cancelled %}cancelled{% elif order.status == 'Delivered' %}delivered{% endif %}">
+                        {{ order.status }}
+                    </span>
+                    <span class="track-payment-pill">
+                        COD: {{ order.payment_status }}
+                    </span>
+                </div>
+            </div>
+
+            {% if is_cancelled %}
+            <div class="track-cancelled-banner">
+                <i class="fa-solid fa-circle-xmark"></i>
+                <div>
+                    <strong>Order Cancelled</strong>
+                    <p>This order was cancelled. If you have questions, please contact the restaurant.</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="track-stepper">
+                {% for step in steps %}
+                <div class="track-step {% if step.is_done %}done{% elif step.is_active %}active{% endif %}">
+                    <div class="track-step-circle">
+                        <i class="fa-solid {{ step.icon }}"></i>
+                    </div>
+                    <div class="track-step-label">{{ step.label }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="track-details-grid">
+            <div class="track-card">
+                <h2><i class="fa-solid fa-bag-shopping" style="color: #e0531c;"></i> Ordered Dishes</h2>
+                {% if order_items %}
+                <div class="track-items-list">
+                    {% for item in order_items %}
+                    <div class="track-item-row">
+                        <span><strong>{{ item.quantity }}x</strong> {{ item.food_name }}</span>
+                        <span class="track-item-price">₹{{ item.price|floatformat:2 }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="track-summary-text">{{ order.items_summary|default:"Order items" }}</p>
+                {% endif %}
+
+                <hr class="summary-divider">
+
+                <div class="track-total-row">
+                    <span>Grand Total ({{ order.payment_method }})</span>
+                    <strong>₹{{ order.grand_total|floatformat:2 }}</strong>
+                </div>
+            </div>
+
+            <div class="track-card">
+                <h2><i class="fa-solid fa-location-dot" style="color: #dc2626;"></i> Delivery Details</h2>
+                <div class="track-info-rows">
+                    <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+                    <p><strong>Mobile:</strong> {{ order.customer_phone }}</p>
+                    <p><strong>Address:</strong> {{ order.delivery_address }}</p>
+                    {% if order.order_notes %}
+                    <p><strong>Kitchen Notes:</strong> {{ order.order_notes }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="track-actions">
+                    <a href="{% url 'menu' %}" class="track-btn secondary">Order More</a>
+                    <a href="{% url 'track_order_lookup' %}" class="track-btn">Track Another Order</a>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+
+        <div class="track-lookup-card">
+            <div class="track-lookup-icon">
+                <i class="fa-solid fa-motorcycle"></i>
+            </div>
+            <h1>Track Your Live Order</h1>
+            <p class="track-sub">Enter your Cash on Delivery order number (e.g. COD-A1B2C3) to see live kitchen &amp; delivery updates.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                <p class="track-error-msg">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <form method="GET" action="{% url 'track_order_lookup' %}" class="track-lookup-form">
+                <input type="text"
+                       name="order_number"
+                       placeholder="Enter Order Number (e.g. COD-8B48A7)"
+                       required>
+                <button type="submit">Track Order</button>
+            </form>
+
+            {% if recent_orders %}
+            <div class="track-recent-wrap">
+                <h3>Your Recent Orders</h3>
+                <div class="order-mini-list">
+                    {% for o in recent_orders %}
+                    <a href="{% url 'track_order' o.order_number %}" class="order-mini-card">
+                        <div class="order-mini-top">
+                            <strong>#{{ o.order_number }}</strong>
+                            <span class="order-status-pill">{{ o.status }}</span>
+                        </div>
+                        <div class="order-mini-items">{{ o.items_summary|default:"Order items" }}</div>
+                        <div class="order-mini-bottom">
+                            <span>{{ o.created_at|date:"d M Y, h:i A" }}</span>
+                            <strong style="color: #b91c1c;">₹{{ o.grand_total|floatformat:2 }}</strong>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if order and order.status != 'Delivered' and order.status != 'Cancelled' %}
+<script>
+    (function () {
+        const currentStatus = "{{ order.status|escapejs }}";
+        const currentPayment = "{{ order.payment_status|escapejs }}";
+        const statusUrl = "{% url 'track_order_status' order.order_number %}";
+
+        setInterval(function () {
+            fetch(statusUrl)
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (data) {
+                    if (data && (data.status !== currentStatus || data.payment_status !== currentPayment)) {
+                        window.location.reload();
+                    }
+                })
+                .catch(function () {});
+        }, 8000);
+    })();
+</script>
+{% endif %}
+{% endblock %}

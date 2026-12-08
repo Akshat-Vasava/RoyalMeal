@@ -1,0 +1,121 @@
+{% extends "member2_management/base_manager.html" %}
+
+{% block title %}Restaurant Settings - The Royal Meal{% endblock %}
+
+{% block content %}
+<div class="navigation">
+    <nav class="top-nav">
+        <div class="nav-left">
+            <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-label="Toggle menu">&#9776;</button>
+            <p class="brand">The Royal Meal</p>
+        </div>
+        <div class="nav-actions">
+            <button type="button" onclick="window.location.href='{% url 'home' %}'">View Customer Storefront</button>
+            <button type="button" onclick="window.location.href='{% url 'logout' %}'">Logout ({{ request.user.username }})</button>
+        </div>
+    </nav>
+</div>
+
+<div>
+    <nav class="sidebar">
+        <ul>
+            <li class="menu-title">Operations</li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'order_list' %}">Live Orders</a></li>
+            <li class="menu-title">Menu Management</li>
+            <li><a href="{% url 'menu_manage' %}">Dishes &amp; Pricing</a></li>
+            <li><a href="{% url 'category_manage' %}">Categories</a></li>
+            <li class="menu-title">Reports &amp; Setup</li>
+            <li><a href="{% url 'sales_report' %}">COD Sales Report</a></li>
+            <li><a href="{% url 'restaurant_settings' %}">Restaurant Settings</a></li>
+        </ul>
+
+        <table class="cod-box">
+            <tr>
+                <td><strong>Cash on Delivery</strong><br>All customer payments collected upon doorstep delivery.</td>
+            </tr>
+        </table>
+    </nav>
+</div>
+
+<div class="dashboard-header">
+    <div>
+        <h1>Restaurant Profile &amp; Delivery Configuration</h1>
+        <p>Manage contact details, delivery fees, and Cash on Delivery messaging.</p>
+    </div>
+</div>
+
+<div class="main-section">
+    <div class="settings-card">
+        <div class="settings-card-header">
+            <h2>Restaurant Profile &amp; Delivery Configuration</h2>
+            <p>Manage contact details, delivery fees, and Cash on Delivery messaging.</p>
+        </div>
+
+        <form method="post" class="settings-form">
+            {% csrf_token %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="restaurant_name">Restaurant Name</label>
+                    <input type="text" id="restaurant_name" name="restaurant_name" value="{{ profile.restaurant_name }}">
+                </div>
+                <div class="form-group">
+                    <label for="contact_phone">Contact Phone Number</label>
+                    <input type="text" id="contact_phone" name="contact_phone" value="{{ profile.contact_phone }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="tagline">Tagline / Slogan</label>
+                <input type="text" id="tagline" name="tagline" value="{{ profile.tagline }}">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="contact_email">Contact Email</label>
+                    <input type="email" id="contact_email" name="contact_email" value="{{ profile.contact_email }}">
+                </div>
+                <div class="form-group">
+                    <label for="opening_hours">Opening Hours</label>
+                    <input type="text" id="opening_hours" name="opening_hours" value="{{ profile.opening_hours }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Full Restaurant Address</label>
+                <textarea id="address" name="address" rows="3">{{ profile.address }}</textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="delivery_fee">Standard Delivery Fee (₹)</label>
+                    <input type="text" id="delivery_fee" name="delivery_fee" value="{{ profile.delivery_fee }}">
+                </div>
+                <div class="form-group">
+                    <label for="free_delivery_threshold">Free Delivery Order Threshold (₹)</label>
+                    <input type="text" id="free_delivery_threshold" name="free_delivery_threshold" value="{{ profile.free_delivery_threshold }}">
+                    <small class="help-text">Orders above this amount enjoy zero delivery charge.</small>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cod_note">Cash on Delivery Policy Note</label>
+                <input type="text" id="cod_note" name="cod_note" value="{{ profile.cod_note }}">
+                <small class="help-text">Shown to customers on the checkout page.</small>
+            </div>
+
+            <div class="toggle-box">
+                <label>
+                    <input type="checkbox" name="accepting_orders" {% if profile.accepting_orders %}checked{% endif %}>
+                    Accepting Live Orders Online (Toggle Kitchen Open / Closed)
+                </label>
+            </div>
+
+            <div class="settings-footer">
+                <button type="submit" class="save-btn">Save Configuration</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

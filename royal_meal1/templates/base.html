@@ -1,0 +1,100 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}THE ROYAL_MEAL{% endblock %}</title>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/customer_pages.css' %}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Page Specific CSS -->
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+    <!-- MAIN NAVBAR -->
+
+    <header class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">
+            <i class="fa-solid fa-bowl-food"></i>
+            {{ restaurant_profile.restaurant_name|default:"The Royal Meal" }}
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="{% url 'home' %}">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+
+            <a href="{% url 'menu' %}">
+                <i class="fa-solid fa-book-open"></i> Our Menu
+            </a>
+
+            <a href="{% url 'cart' %}" class="cart-link">
+                <i class="fa-solid fa-bag-shopping"></i> Cart
+            </a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="login-link">
+                    <i class="fa-solid fa-user"></i> {{ user.username }}
+                </a>
+                <a href="{% url 'customer_logout' %}" class="login-link">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            {% else %}
+                <a href="{% url 'login_view' %}" class="login-link">
+                    <i class="fa-solid fa-user"></i> Login
+                </a>
+            {% endif %}
+
+           
+
+        </nav>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        <p>
+            <strong>{{ restaurant_profile.restaurant_name|default:"THE ROYAL_MEAL" }}</strong>
+            {% if restaurant_profile.opening_hours %} · {{ restaurant_profile.opening_hours }}{% endif %}
+            {% if restaurant_profile.contact_phone %} · {{ restaurant_profile.contact_phone }}{% endif %}
+        </p>
+        {% if restaurant_profile.address %}
+        <p style="font-size: 0.85rem; margin-top: 6px; opacity: 0.9;">
+            {{ restaurant_profile.address }}
+        </p>
+        {% endif %}
+        <p style="font-size: 0.82rem; margin-top: 6px; opacity: 0.85;">
+            © 2026 {{ restaurant_profile.restaurant_name|default:"THE ROYAL_MEAL" }}
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+
+    <script src="{% static 'js/main.js' %}" defer></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

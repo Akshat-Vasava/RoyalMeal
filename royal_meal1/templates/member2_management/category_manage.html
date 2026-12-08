@@ -1,0 +1,97 @@
+{% extends "member2_management/base_manager.html" %}
+
+{% block title %}Cuisine Categories - The Royal Meal{% endblock %}
+
+{% block content %}
+<div class="navigation">
+    <nav class="top-nav">
+        <div class="nav-left">
+            <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-label="Toggle menu">&#9776;</button>
+            <p class="brand">The Royal Meal</p>
+        </div>
+        <div class="nav-actions">
+            <button type="button" onclick="window.location.href='{% url 'home' %}'">View Customer Storefront</button>
+            <button type="button" onclick="window.location.href='{% url 'logout' %}'">Logout ({{ request.user.username }})</button>
+        </div>
+    </nav>
+</div>
+
+<div>
+    <nav class="sidebar">
+        <ul>
+            <li class="menu-title">Operations</li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'order_list' %}">Live Orders</a></li>
+            <li class="menu-title">Menu Management</li>
+            <li><a href="{% url 'menu_manage' %}">Dishes &amp; Pricing</a></li>
+            <li><a href="{% url 'category_manage' %}">Categories</a></li>
+            <li class="menu-title">Reports &amp; Setup</li>
+            <li><a href="{% url 'sales_report' %}">COD Sales Report</a></li>
+            <li><a href="{% url 'restaurant_settings' %}">Restaurant Settings</a></li>
+        </ul>
+
+        <table class="cod-box">
+            <tr>
+                <td><strong>Cash on Delivery</strong><br>All customer payments collected upon doorstep delivery.</td>
+            </tr>
+        </table>
+    </nav>
+</div>
+
+<div class="dashboard-header">
+    <div>
+        <h1>Cuisine Categories</h1>
+        <p>Organize menu items into intuitive categories (Starters, Main Course, Desserts, etc.).</p>
+    </div>
+    <button class="header-btn" onclick="window.location.href='{% url 'category_form' %}'">+ Add Category</button>
+</div>
+
+<div class="main-section">
+    <div class="category-table-card">
+        <table class="category-table">
+            <thead>
+                <tr>
+                    <th>Icon</th>
+                    <th>Category Name</th>
+                    <th>Slug</th>
+                    <th>Dishes Count</th>
+                    <th>Display Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in categories %}
+                <tr>
+                    <td><i class="fa-solid {{ cat.icon }}"></i> <code>{{ cat.icon }}</code></td>
+                    <td><strong>{{ cat.name }}</strong></td>
+                    <td>{{ cat.slug }}</td>
+                    <td>{{ cat.dishes_count }}</td>
+                    <td>{{ cat.display_order }}</td>
+                    <td>
+                        {% if cat.is_active %}
+                        <span class="status-badge badge-available">Active</span>
+                        {% else %}
+                        <span class="status-badge badge-out">Hidden</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{% url 'category_edit' cat.pk %}" class="action-btn">Edit</a>
+                            <form method="post" action="{% url 'category_delete' cat.pk %}" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn action-btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">No categories created yet. Click "+ Add Category" to create one.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

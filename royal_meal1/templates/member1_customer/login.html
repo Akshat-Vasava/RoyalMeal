@@ -1,0 +1,85 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login | THE ROYAL_MEAL{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
+
+<section class="login-page">
+
+    <div class="login-card">
+
+        <div class="module-tag">
+            Member 1: Customer Module
+        </div>
+
+        <h1>Welcome Back</h1>
+
+        <p class="subtitle">
+            Login to access your orders and fast Cash on Delivery checkout.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+            <p style="color: #16a34a; margin-bottom: 12px; font-weight: 600;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        {% if error %}
+        <p style="color: #dc2626; margin-bottom: 12px; font-weight: 600;">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" id="loginForm">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Enter your username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-btn">
+                <span>⇥</span> Log In
+            </button>
+
+        </form>
+
+        <p class="signup-text">
+            Don't have an account yet?
+            <a href="/register/">Create one now</a>
+        </p>
+
+        <div class="divider"></div>
+
+        <div class="staff-section">
+            <p>Are you a restaurant staff member?</p>
+
+            <a href="#" class="staff-link">
+                ♙ Switch to Kitchen & Manager Portal
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+<script src="{% static 'js/login.js' %}"></script>
+
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "member2_management/base_manager.html" %}
+
+{% block title %}Add New Dish - The Royal Meal{% endblock %}
+
+{% block content %}
+<div class="navigation">
+    <nav class="top-nav">
+        <div class="nav-left">
+            <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-label="Toggle menu">&#9776;</button>
+            <p class="brand">The Royal Meal</p>
+        </div>
+        <div class="nav-actions">
+            <button type="button" onclick="window.location.href='{% url 'home' %}'">View Customer Storefront</button>
+            <button type="button" onclick="window.location.href='{% url 'logout' %}'">Logout ({{ request.user.username }})</button>
+        </div>
+    </nav>
+</div>
+
+<div>
+    <nav class="sidebar">
+        <ul>
+            <li class="menu-title">Operations</li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'order_list' %}">Live Orders</a></li>
+            <li class="menu-title">Menu Management</li>
+            <li><a href="{% url 'menu_manage' %}">Dishes &amp; Pricing</a></li>
+            <li><a href="{% url 'category_manage' %}">Categories</a></li>
+            <li class="menu-title">Reports &amp; Setup</li>
+            <li><a href="{% url 'sales_report' %}">COD Sales Report</a></li>
+            <li><a href="{% url 'restaurant_settings' %}">Restaurant Settings</a></li>
+        </ul>
+
+        <table class="cod-box">
+            <tr>
+                <td><strong>Cash on Delivery</strong><br>All customer payments collected upon doorstep delivery.</td>
+            </tr>
+        </table>
+    </nav>
+</div>
+
+<div class="form-page-section">
+    <div class="settings-card">
+        <div class="settings-card-header header-flex">
+            <div>
+                <h2>{% if item %}Edit Dish{% else %}Add New Dish{% endif %}</h2>
+                <p>Fill in the dish information to update the customer menu.</p>
+            </div>
+            <a href="{% url 'menu_manage' %}" class="back-btn">&larr; Back to Menu</a>
+        </div>
+
+        <form method="post" class="settings-form">
+            {% csrf_token %}
+
+            <div class="form-row">
+                <div class="form-group form-group-wide">
+                    <label for="dish_name">Dish Name <span class="req">*</span></label>
+                    <input type="text" id="dish_name" name="name" value="{{ item.name|default:'' }}" placeholder="e.g. Butter Paneer Tikka" required>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category <span class="req">*</span></label>
+                    <select id="category" name="category" required>
+                        <option value="">---------</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.pk }}" {% if item and item.category_id == cat.pk %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="price">Price (₹) <span class="req">*</span></label>
+                    <input type="number" id="price" name="price" step="0.01" min="0" value="{{ item.price|default:'' }}" placeholder="Price in ₹" required>
+                </div>
+                <div class="form-group">
+                    <label for="prep_time">Preparation Time (mins)</label>
+                    <input type="number" id="prep_time" name="prep_time" value="{{ item.preparation_time|default:20 }}">
+                </div>
+                <div class="form-group">
+                    <label for="spice_level">Spice Level</label>
+                    <select id="spice_level" name="spice_level">
+                        <option value="Mild" {% if item and item.spice_level == 'Mild' %}selected{% endif %}>Mild</option>
+                        <option value="Medium" {% if not item or item.spice_level == 'Medium' %}selected{% endif %}>Medium</option>
+                        <option value="Spicy" {% if item and item.spice_level == 'Spicy' %}selected{% endif %}>Spicy</option>
+                        <option value="Extra Spicy" {% if item and item.spice_level == 'Extra Spicy' %}selected{% endif %}>Extra Spicy</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="image_url">Image URL (Unsplash or direct image link)</label>
+                <input type="url" id="image_url" name="image_url" value="{{ item.image_url|default:'' }}" placeholder="https://images.unsplash.com/... or /static/images/dish.jpg">
+                <small class="help-text">Paste a web image URL or leave empty for a default placeholder.</small>
+                <div id="image-preview-wrap" class="image-preview-box">
+                    <img id="image-preview-img" alt="Dish preview">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Dish Description</label>
+                <textarea id="description" name="description" rows="4" placeholder="Delicious description of the dish"></textarea>
+            </div>
+
+            <div class="toggle-box toggle-inline">
+                <label>
+                    <input type="checkbox" name="is_veg" {% if not item or item.is_veg %}checked{% endif %}>
+                    Pure Vegetarian Dish
+                </label>
+                <label>
+                    <input type="checkbox" name="in_stock" {% if not item or item.is_available %}checked{% endif %}>
+                    In Stock (Available for ordering)
+                </label>
+                <label>
+                    <input type="checkbox" name="is_featured">
+                    Feature on Homepage
+                </label>
+            </div>
+
+            <div class="settings-footer footer-actions">
+                <button type="submit" class="save-btn">Save Dish to Menu</button>
+                <a href="{% url 'menu_manage' %}" class="cancel-btn">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

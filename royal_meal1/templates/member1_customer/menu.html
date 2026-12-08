@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Our Menu{% endblock %}
+
+{% block content %}
+
+<section class="menu-section">
+
+    <h1>Our Full Menu</h1>
+    <p>Explore fresh and delicious dishes.</p>
+
+    <!-- CATEGORY BUTTONS -->
+    <div class="category-buttons">
+
+        <button class="category-btn active"
+                data-category="all">
+            All Categories
+        </button>
+
+        {% for category in categories %}
+        <button class="category-btn"
+                data-category="{{ category.slug }}">
+            {% if category.icon %}<i class="fa-solid {{ category.icon }}"></i> {% endif %}{{ category.name }}
+        </button>
+        {% endfor %}
+
+    </div>
+
+    <!-- VEG / NON VEG FILTER -->
+    <div class="food-filters">
+
+        <button class="food-filter active"
+                data-type="all">All</button>
+
+        <button class="food-filter"
+                data-type="veg">🌱 Pure Veg</button>
+
+        <button class="food-filter"
+                data-type="nonveg">🍗 Non-Veg</button>
+
+    </div>
+
+    <!-- FOOD CARDS -->
+    <div class="food-grid">
+
+        {% for item in food_items %}
+        <div class="food-card"
+             data-category="{{ item.category.slug }}"
+             data-type="{% if item.is_veg %}veg{% else %}nonveg{% endif %}">
+
+            <a href="{% url 'food_detail' item.id %}" style="display: block;">
+                {% if item.image_url %}
+                <img src="{{ item.image_url }}"
+                     alt="{{ item.name }}">
+                {% else %}
+                <img src="{% static 'images/biryani.jpg' %}"
+                     alt="{{ item.name }}">
+                {% endif %}
+            </a>
+
+            <div class="food-info">
+
+                {% if item.is_veg %}
+                <span class="veg-label">Pure Veg</span>
+                {% else %}
+                <span class="nonveg-label">Non-Veg</span>
+                {% endif %}
+
+                <h3><a href="{% url 'food_detail' item.id %}" style="color: inherit; text-decoration: none;">{{ item.name }}</a></h3>
+
+                <p>Prep time: {{ item.preparation_time }} mins · {{ item.spice_level }}</p>
+
+                <div class="food-bottom">
+                    <strong>₹{{ item.price }}</strong>
+                    <form method="POST" action="{% url 'add_to_cart' item.id %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit">Add to Cart</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <p>No dishes available right now.</p>
+        {% endfor %}
+
+    </div>
+
+    <p id="noFood" style="display: none;">No dishes match the selected filters.</p>
+
+</section>
+
+{% endblock %}
