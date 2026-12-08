@@ -29,6 +29,7 @@ ALLOWED_HOSTS = ['*']
 
 CSRF_TRUSTED_ORIGINS = [
     'https://*.koyeb.app',
+    'https://*.cloud.mistral.run',
     'https://*.trycloudflare.com',
     'https://*.loca.lt',
     'https://*.lhr.life',
